@@ -12,20 +12,30 @@ import requests
 import streamlit as st
 
 
+def _get_secret(name: str) -> Optional[str]:
+    """Lit un secret depuis l'environnement (.env) puis depuis st.secrets."""
+    value = os.getenv(name)
+    if value:
+        return value
+    try:
+        if name in st.secrets:
+            return st.secrets[name]
+    except Exception:
+        pass
+    return None
+
+
 def _get_mind_auto_token() -> Optional[str]:
     """
     Récupère le token d'authentification Cloudflare (MIND_AUTO_TOKEN) auprès de Samuel.
     Requis pour passer la règle WAF de mind.eu.com protégeant /wp-json/*.
     """
-    token = os.getenv("MIND_AUTO_TOKEN")
-    if token:
-        return token
-    try:
-        if "MIND_AUTO_TOKEN" in st.secrets:
-            return st.secrets["MIND_AUTO_TOKEN"]
-    except Exception:
-        pass
-    return None
+    return _get_secret("MIND_AUTO_TOKEN")
+
+
+# Endpoint maison qui lit post_content directement en base (texte complet,
+# sans la troncature paywall que l'API REST applique aux appels anonymes).
+MIND_API_URL = "https://www.mind.eu.com/mind-api-articles.php"
 
 
 class WordPressConnector:
@@ -229,6 +239,46 @@ class WordPressConnector:
 
         except requests.exceptions.RequestException as e:
             raise Exception(f"Erreur lors de la récupération de l'article: {str(e)}")
+
+    def get_full_content(self, subdomain: str, post_id: int) -> Optional[str]:
+        """
+        Récupère le contenu complet (non tronqué par le paywall) d'un article
+        via mind-api-articles.php.
+
+        L'API REST WordPress ne renvoie qu'un aperçu des articles réservés aux
+        abonnés quand l'appel est anonyme : on passe donc par l'endpoint maison
+        pour le texte envoyé au LLM.
+
+        Args:
+            subdomain: Verticale (fintech, health, media, rh, retail)
+            post_id: ID WordPress de l'article
+
+        Returns:
+            Contenu HTML brut complet, ou None si indisponible (clé absente,
+            article introuvable, erreur réseau) : l'appelant garde alors le
+            contenu REST.
+        """
+        api_key = _get_secret("MIND_API_KEY")
+        if not api_key:
+            return None
+        try:
+            response = self.session.get(
+                MIND_API_URL,
+                params={"site": subdomain, "id": int(post_id)},
+                headers={
+                    "X-Api-Key": api_key,
+                    # Le WAF Cloudflare de mind.eu.com bloque l'UA python-requests
+                    "User-Agent": "Mozilla/5.0 (compatible; mind-extraction/1.0)",
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+            articles = response.json().get("articles") or []
+            if articles and articles[0].get("content"):
+                return articles[0]["content"]
+        except (requests.exceptions.RequestException, ValueError):
+            pass
+        return None
 
     def get_categories(self, subdomain: str) -> List[Dict]:
         """
