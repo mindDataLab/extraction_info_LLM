@@ -880,9 +880,18 @@ else:
                                 )
 
                                 try:
-                                    # Extraire le contenu texte
+                                    # Extraire le contenu texte : version complète via
+                                    # mind-api-articles.php (l'API REST tronque les
+                                    # articles abonnés), sinon repli sur le contenu REST
+                                    full_content = connector.get_full_content(
+                                        selected_subdomain, post["id"]
+                                    )
+                                    if not full_content:
+                                        st.warning(
+                                            f"⚠️ Contenu complet indisponible pour '{post['title'][:50]}' : extraction sur l'aperçu REST (peut être tronqué)"
+                                        )
                                     article_text = connector.strip_html_tags(
-                                        post["content"]
+                                        full_content or post["content"]
                                     )
 
                                     # Ajouter l'URL WordPress au texte pour que le LLM puisse l'extraire
