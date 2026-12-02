@@ -4,10 +4,28 @@ Permet de se connecter à un WordPress multisite et récupérer les articles
 par sous-repertoire/verticale
 """
 
+import os
 from datetime import datetime
 from typing import Dict, List, Optional
 
 import requests
+import streamlit as st
+
+
+def _get_mind_auto_token() -> Optional[str]:
+    """
+    Récupère le token d'authentification Cloudflare (MIND_AUTO_TOKEN) auprès de Samuel.
+    Requis pour passer la règle WAF de mind.eu.com protégeant /wp-json/*.
+    """
+    token = os.getenv("MIND_AUTO_TOKEN")
+    if token:
+        return token
+    try:
+        if "MIND_AUTO_TOKEN" in st.secrets:
+            return st.secrets["MIND_AUTO_TOKEN"]
+    except Exception:
+        pass
+    return None
 
 
 class WordPressConnector:
@@ -35,6 +53,13 @@ class WordPressConnector:
         self.auth = None
         if auth_user and auth_password:
             self.auth = (auth_user, auth_password)
+
+        # Session partagée : porte l'en-tête X-Mind-Auto sur tous les appels
+        # (exigé par la règle WAF Cloudflare de mind.eu.com, voir CLAUDE.md)
+        self.session = requests.Session()
+        mind_auto_token = _get_mind_auto_token()
+        if mind_auto_token:
+            self.session.headers.update({"X-Mind-Auto": mind_auto_token})
 
     def get_subdomains(self) -> List[str]:
         """
@@ -106,7 +131,9 @@ class WordPressConnector:
             params["before"] = before
 
         try:
-            response = requests.get(api_url, params=params, auth=self.auth, timeout=30)
+            response = self.session.get(
+                api_url, params=params, auth=self.auth, timeout=30
+            )
             response.raise_for_status()
 
             posts = response.json()
@@ -193,7 +220,7 @@ class WordPressConnector:
         api_url = f"{site_url}/wp-json/wp/v2/posts/{post_id}"
 
         try:
-            response = requests.get(
+            response = self.session.get(
                 api_url, params={"_embed": True}, auth=self.auth, timeout=30
             )
             response.raise_for_status()
@@ -224,7 +251,7 @@ class WordPressConnector:
             page = 1
 
             while True:
-                response = requests.get(
+                response = self.session.get(
                     api_url,
                     params={"per_page": 100, "page": page},
                     auth=self.auth,
@@ -276,7 +303,7 @@ class WordPressConnector:
             page = 1
 
             while True:
-                response = requests.get(
+                response = self.session.get(
                     api_url,
                     params={"per_page": 100, "page": page},
                     auth=self.auth,
@@ -324,7 +351,7 @@ class WordPressConnector:
         api_url = f"{site_url}/wp-json/wp/v2"
 
         try:
-            response = requests.get(api_url, timeout=10, auth=self.auth)
+            response = self.session.get(api_url, timeout=10, auth=self.auth)
             if response.status_code == 200:
                 return {
                     "success": True,
