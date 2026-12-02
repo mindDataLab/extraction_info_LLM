@@ -4,6 +4,7 @@ Gestionnaire de prompts système prédéfinis
 
 import json
 import os
+from datetime import datetime
 
 PROMPTS_DIR = "prompts"
 CONFIG_FILE = os.path.join(PROMPTS_DIR, "prompts_config.json")
@@ -42,7 +43,12 @@ def get_prompt_by_id(prompt_id):
             file_path = os.path.join(PROMPTS_DIR, prompt["file"])
             try:
                 with open(file_path, "r", encoding="utf-8") as f:
-                    return f.read()
+                    content = f.read()
+                # Substitue l'année en cours à chaque appel, pour que les prompts
+                # n-shot ne se figent pas sur l'année où ils ont été écrits.
+                return content.replace(
+                    "{{ANNEE_EN_COURS}}", str(datetime.now().year)
+                )
             except FileNotFoundError:
                 return None
     return None

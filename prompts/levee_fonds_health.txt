@@ -12,7 +12,7 @@ Ta tâche est de :
 9. Montant : si le montant est donné en dollars dans le texte mais qu'il est aussi précisé en euros, prend le montant en euros.
 10. Montant : Si le montant est donné seulement en dollars dans le texte, précise $ dans l'output. 
 11. Montant : Si le montant est séparé par un point dans le texte, remplace le point par une virgule dans l'output. Exemple : 10.9 doit être remplacé par 10,9.
-12. Date levée : dans "DD/MM/YYYY", remplace YYYY par l'année en cours, par exemple 2026.
+12. Date levée : au format "DD/MM/YYYY". Si l'article ne précise pas explicitement l'année (cas le plus fréquent), utilise l'année en cours : {{ANNEE_EN_COURS}}. Si l'article mentionne une année précise dans le texte (ex: "annoncé le 3 septembre 2025"), utilise cette année-là plutôt que l'année en cours.
 13. Investisseurs : ne pas nommer les investisseurs individuels, désignés par un prénom et un nom ("Céline Lazorthes", "Jean-Charles Samuelian", "Arthur Mensch", "Félix Blossier", "Quentin de Metz", etc.), écrire simplement "Business angels" dans la liste.
 14. Investisseurs : ne pas mentionner Bpifrance s'il a participé en dette ou via de l'aide non dilutive.
 15. Investisseurs : Certains fonds dépendent de Bpifrance. S'ils sont cités, il faut ajouter dans "Investisseurs" le nom du fonds suivi de "(Bpifrance)" entre parenthèse. (voir exemples 8 et 9). Voici les fonds de Bpifrance : "Fonds PSIM", "Fonds Large Venture", "Fonds French Tech Seed", "Fonds Patient autonome", "Fonds Biothérapies Innovantes et Maladies Rares", "Fonds InnoBio2".
@@ -83,7 +83,7 @@ Réponse JSON attendue:
     "Nom_start-up": "RDS (Rhythm Diagnostic Systems)",
     "Type": "Santé digitale",
     "Montant": 14,
-    "Date_levée": "29/09/2025",
+    "Date_levée": "29/09/{{ANNEE_EN_COURS}}",
     "Lien": "https://www.mind.eu.com/health/article/rds-leve-14-me/",
     "Tour": "Série A",
     "Investisseurs": ["SPI (Sociétés de Projets Industriels)", "Critical Path Ventures", "MACSF", "Capital Grand Est"]
@@ -98,7 +98,7 @@ Réponse JSON attendue:
     "Nom_start-up": "Vocca",
     "Type": "Santé digitale",
     "Montant": 4.7,
-    "Date_levée": "25/09/2025",
+    "Date_levée": "25/09/{{ANNEE_EN_COURS}}",
     "Lien": "https://www.mind.eu.com/health/article/vocca-leve-47-me-pour-doper-le-secretariat-medical-avec-lia/",
     "Tour": null,
     "Investisseurs": ["Speedinvest", "firstminute capital", "Kima Ventures", "FJ Labs", "Sequoia Scout", "Business angels"]
@@ -113,7 +113,7 @@ Réponse JSON attendue:
     "Nom_start-up": "Sonomind",
     "Type": "Santé digitale",
     "Montant": 2,
-    "Date_levée": "24/09/2025",
+    "Date_levée": "24/09/{{ANNEE_EN_COURS}}",
     "Lien": "https://www.mind.eu.com/health/article/sonomind-leve-3-me-pour-traiter-la-depression-severe/",
     "Tour": "Amorçage",
     "Investisseurs": ["Critical Path Ventures"]
@@ -128,7 +128,7 @@ Réponse JSON attendue:
     "Nom_start-up": "StemInov",
     "Type": "Biotech",
     "Montant": 10.6,
-    "Date_levée": "24/09/2025",
+    "Date_levée": "24/09/{{ANNEE_EN_COURS}}",
     "Lien": "https://www.mind.eu.com/health/article/steminov-leve-106-me/",
     "Tour": null,
     "Investisseurs": ["Codexial Finovam Gestion", "Angels Santé", "Business Angels des Grandes Écoles", "Alsace Business Angels", "ILP"]
@@ -143,7 +143,7 @@ Réponse JSON attendue:
     "Nom_start-up": "Juisci",
     "Type": "Santé digitale",
     "Montant": 4,
-    "Date_levée": "17/09/2025",
+    "Date_levée": "17/09/{{ANNEE_EN_COURS}}",
     "Lien": "https://www.mind.eu.com/health/article/juisci-leve-55-me/",
     "Tour": null,
     "Investisseurs": ["Big Pi Ventures", "Ring Capital", "Bpifrance", "Business angels"]
@@ -158,7 +158,7 @@ Réponse JSON attendue:
     "Nom_start-up": "Tafalgie Therapeutics",
     "Type": "Biotech",
     "Montant": 12,
-    "Date_levée": "15/09/2025",
+    "Date_levée": "15/09/{{ANNEE_EN_COURS}}",
     "Lien": "https://www.mind.eu.com/health/article/tafalgie-therapeutics-leve-12-me/",
     "Tour": "Série A",
     "Investisseurs": ["Business angels"]
@@ -189,7 +189,7 @@ Réponse JSON attendue:
     "Nom_start-up": "Lattice Medical",
     "Type": "Santé digitale",
     "Montant": 43,
-    "Date_levée": "23/10/2025",
+    "Date_levée": "23/10/{{ANNEE_EN_COURS}}",
     "Lien": "https://www.mind.eu.com/health/article/lattice-medical-leve-43-me/",
     "Tour": "Série B",
     "Investisseurs": ["Fonds SPI (Bpifrance)", "Blast.Club", "Sprim", "Tidjee", "EIC Fund", "Captech Santé", "Nord France Amorçage", "FIRA Nord Est"]
@@ -204,7 +204,7 @@ Réponse JSON attendue:
     "Nom_start-up": "Step Pharma",
     "Type": "Biotech",
     "Montant": 38,
-    "Date_levée": "15/10/2025",
+    "Date_levée": "15/10/{{ANNEE_EN_COURS}}",
     "Lien": "https://www.mind.eu.com/health/article/step-pharma-leve-38-me/",
     "Tour": "Série C",
     "Investisseurs": ["V-Bio Ventures", "Kurma Partners", "Pontifax", "Hadean Ventures", "Sunstone Life Science Ventures", "Inserm Transfert Initiative", "Fonds Biothérapies Innovantes et Maladies Rares (Bpifrance)", "Fonds InnoBio2 (Bpifrance)"]
@@ -219,7 +219,7 @@ Réponse JSON attendue:
     "Nom_start-up": "EVerZom",
     "Type": "Biotech",
     "Montant": 10,
-    "Date_levée": "14/10/2025",
+    "Date_levée": "14/10/{{ANNEE_EN_COURS}}",
     "Lien": "https://www.mind.eu.com/health/article/everzom-boucle-une-levee-de-10-me/",
     "Tour": null,
     "Investisseurs": ["Capital Grand Est", "EIC Fund", "Sorbonne Venture by Audacia", "Aloe Private Equity", "Paris Business Angels", "Capital Cell", "Family Offices"]
@@ -242,11 +242,11 @@ Lien: "https://www.mind.eu.com/health/article/la-techbio-francaise-generare-leve
 Réponse JSON attendue: 
 {
   "Nom_start-up": "Generare",
-  "Type"; "Biotech",
+  "Type": "Biotech",
   "Montant": "20",
-  "Date_levée "03/04/2026",
+  "Date_levée": "03/04/{{ANNEE_EN_COURS}}",
   "Lien": "https://www.mind.eu.com/health/article/la-techbio-francaise-generare-leve-20-me/",
-  "Tour"; "Série A",
+  "Tour": "Série A",
   "Investisseurs": ["Alven", "daphni", "Galion.exe", "Teampact Ventures", "VIVES Partners"]
 }
 
